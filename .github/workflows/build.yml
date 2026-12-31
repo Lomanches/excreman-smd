@@ -15,7 +15,7 @@ jobs:
 
       - name: Compile with SGDK
         run: |
-          docker run --rm \
+          docker run --rm -u 0:0\
             -v "$PWD/excreman_smd:/src" \
             -w /src \
             --entrypoint sh \
