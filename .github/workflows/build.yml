@@ -7,14 +7,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: ghcr.io/stephane-d/sgdk:latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack and compile with SGDK
+
+      - name: Unpack archive
+        run: unzip -o excreman_smd_sgdk.zip
+
+      - name: Compile with SGDK
         run: |
-          unzip -o excreman_smd_sgdk.zip || python3 -m zipfile -e excreman_smd_sgdk.zip .
-          cd excreman_smd
-          make -f "$GDK/makefile.gen"
+          docker run --rm \
+            -v "$PWD/excreman_smd:/src" \
+            -w /src \
+            --entrypoint sh \
+            ghcr.io/stephane-d/sgdk:latest \
+            -c 'make -f "$GDK/makefile.gen"'
+
       - name: Upload ROM
         uses: actions/upload-artifact@v4
         with:
