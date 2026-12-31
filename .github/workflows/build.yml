@@ -1,0 +1,22 @@
+name: Build Mega Drive ROM
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ghcr.io/stephane-d/sgdk:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and compile with SGDK
+        run: |
+          unzip -o excreman_smd_sgdk.zip || python3 -m zipfile -e excreman_smd_sgdk.zip .
+          cd excreman_smd
+          make -f "$GDK/makefile.gen"
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: excreman-smd-rom
+          path: excreman_smd/out/rom.bin
